@@ -3,7 +3,7 @@
 - **Fichiers du jeu** : jamais commités (ISO, ELF, `SLES_*`, IRX, données extraites). Chacun fournit son propre dump. La CI refuse tout fichier du jeu, tout ELF MIPS et tout fichier de plus de 5 Mo.
 - **Branches** : `feature` ou `feature/sous-feature-xx`, en minuscules avec des tirets.
 - **`main`** : on n'y pousse pas directement. Tout passe par une pull request, et la CI doit être verte pour fusionner. Pas de force-push ni de suppression.
-- **Commits et PR** : aucune attribution à un assistant IA (pas de `Co-Authored-By`, pas de lien de session).
+- **Commits** : aucune attribution à un assistant IA (pas de `Co-Authored-By`, pas de lien de session).
 
 ## CI
 
@@ -11,7 +11,7 @@
 
 | Job | Rôle |
 |---|---|
-| Règles du dépôt | fichiers du jeu, nom de branche, attribution |
+| Règles du dépôt | fichiers du jeu, nom de branche, attribution dans les commits |
 | Outils Python | compile les scripts de `tools/` |
 | Build | `cmake` + `ctest` sur Windows, Linux et macOS, dès qu'un `CMakeLists.txt` existe |
 

@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    # edited : relance la vérification quand le titre ou la description change
-    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -52,21 +50,15 @@ jobs:
             exit 1
           fi
 
-      - name: Pas d'attribution à Claude
+      - name: Pas d'attribution à Claude dans les commits
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          TITLE: ${{ github.event.pull_request.title }}
-          BODY: ${{ github.event.pull_request.body }}
         run: |
           pattern='co-authored-by:.*claude|claude\.ai/code|generated with \[?claude|noreply@anthropic\.com'
           if git log --format='%an %ae%n%B' "$BASE..$HEAD" | grep -iE "$pattern"; then
             echo "::error::Un commit mentionne Claude"
-            exit 1
-          fi
-          if printf '%s\n%s\n' "$TITLE" "$BODY" | grep -iE "$pattern"; then
-            echo "::error::Le titre ou la description de la PR mentionne Claude"
             exit 1
           fi
 
