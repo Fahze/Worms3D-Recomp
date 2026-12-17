@@ -36,7 +36,7 @@ add_custom_target(recompile
             -DCONFIG=${CMAKE_CURRENT_SOURCE_DIR}/config/worms3d.toml
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunRecomp.cmake"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    COMMENT "Recompilation de iso/SLES_518.43 vers generated/"
+    COMMENT "Recompilation de extracted/SLES_518.43 vers generated/"
     VERBATIM
 )
 add_dependencies(recompile ps2recomp_tools)

@@ -3,8 +3,8 @@
 # la cible CMake `recompile` le lance depuis la racine du dépôt.
 
 [general]
-# ELF extrait de l'ISO (jamais commité, voir .gitignore).
-input = "iso/SLES_518.43"
+# ELF extrait par tools/iso_extract.py (jamais commité, voir .gitignore).
+input = "extracted/SLES_518.43"
 # Code C++ généré : dérivé du jeu, donc ignoré par git lui aussi.
 output = "generated"
 # Un fichier par fonction : ~22 000 fonctions, un seul fichier serait ingérable.
