@@ -58,6 +58,8 @@ def main():
                     left = size
                     while left:
                         chunk = f.read(min(left, 1 << 20))
+                        if not chunk:
+                            sys.exit(f"ISO tronquée : {p} incomplet")
                         o.write(chunk)
                         left -= len(chunk)
 
