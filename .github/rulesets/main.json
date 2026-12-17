@@ -53,10 +53,6 @@
           {
             "context": "Build (windows-latest)",
             "integration_id": 15368
-          },
-          {
-            "context": "Build (macos-latest)",
-            "integration_id": 15368
           }
         ]
       }

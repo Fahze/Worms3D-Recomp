@@ -13,7 +13,7 @@
 |---|---|
 | Règles du dépôt | fichiers du jeu, nom de branche, attribution dans les commits |
 | Outils Python | compile les scripts de `tools/` |
-| Build | `cmake` + `ctest` sur Windows, Linux et macOS, dès qu'un `CMakeLists.txt` existe |
+| Build | `cmake` + `ctest` sur Windows et Linux (macOS désactivé : runners indisponibles) |
 
 ## Protection de `main`
 
