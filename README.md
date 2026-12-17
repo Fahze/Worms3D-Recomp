@@ -17,7 +17,10 @@ Place ton ISO dans le dossier du dépôt (ou dans `iso/`) : le `.gitignore` emp�
 ## Ce qu'on sait du jeu
 
 - L'ELF `SLES_518.43` n'est pas strippé : environ 22 000 fonctions nommées, C++ compilé avec GCC 2.9x, infos de debug `.mdebug`. C'est un gros avantage pour la recompilation.
-- 8 microprogrammes VU (Vector Unit) : la partie la plus difficile à porter.
+- Un seul microprogramme VU1 (`MainVU1Renderer`, ~2 000 instructions, labels nommés), découpé en 8 overlays de 2 Ko. VU0 n'est utilisé qu'en mode macro.
+- Pas d'overlay de code : tout le code EE est dans `SLES_518.43`. Les modules IOP sont des modules Sony standard (SDK 2.4).
+
+Détails : [docs/analyse-executable.md](docs/analyse-executable.md). Pour extraire l'ELF de ton ISO : `python tools/iso_extract.py "Worms 3D.iso" extracted/ SLES_518.43 MODULES/`.
 - Les données du jeu sont dans `ZIPDAT.ZIP` (moteur Xom de Team17).
 
 ## État
