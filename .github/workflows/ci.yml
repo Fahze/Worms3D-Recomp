@@ -96,6 +96,16 @@ jobs:
       - name: Pas encore de CMakeLists.txt
         if: hashFiles('CMakeLists.txt') == ''
         run: echo "Pas de build CMake pour l'instant, étape ignorée."
+      - name: Dépendances (Linux)
+        if: runner.os == 'Linux' && hashFiles('CMakeLists.txt') != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            libgl1-mesa-dev libasound2-dev pkg-config \
+            libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev
+      - name: Dépendances (macOS)
+        if: runner.os == 'macOS' && hashFiles('CMakeLists.txt') != ''
+        run: brew install ffmpeg pkg-config
       - name: Configurer
         if: hashFiles('CMakeLists.txt') != ''
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
