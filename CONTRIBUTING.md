@@ -14,3 +14,7 @@
 | Règles du dépôt | fichiers du jeu, nom de branche, attribution |
 | Outils Python | compile les scripts de `tools/` |
 | Build | `cmake` + `ctest` sur Windows, Linux et macOS, dès qu'un `CMakeLists.txt` existe |
+
+## Protection de `main`
+
+Le ruleset est versionné dans `.github/rulesets/main.json`. Pour l'appliquer : *Settings → Rules → Rulesets → New ruleset → Import a ruleset*, choisir ce fichier, puis *Create*.
