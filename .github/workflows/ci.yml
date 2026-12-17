@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regles:
+    name: Règles du dépôt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Aucun fichier du jeu
+        run: |
+          # Noms connus des fichiers du jeu (même liste que le .gitignore)
+          bad=$(git ls-files | grep -iE '\.(iso|bin|cue|img|elf|irx|pss|mic|vag)$|(^|/)SLES[_-]|(^|/)ZIPDAT\.ZIP$' || true)
+          # Tout ELF MIPS (le dump peut avoir été renommé)
+          while IFS= read -r f; do
+            [ -f "$f" ] && head -c 20 "$f" | od -An -tx1 | tr -d ' \n' | grep -q '^7f454c46.\{28\}0800' && bad="$bad"$'\n'"$f (ELF MIPS)"
+          done < <(git ls-files)
+          # Fichiers de plus de 5 Mo
+          big=$(git ls-files -z | xargs -0 -r du -k 2>/dev/null | awk '$1 > 5120 {print $2 " (" $1 " Ko)"}')
+          bad=$(printf '%s\n%s\n' "$bad" "$big" | sed '/^$/d')
+          if [ -n "$bad" ]; then
+            echo "::error::Fichiers du jeu ou trop gros dans le dépôt :"
+            echo "$bad"
+            exit 1
+          fi
+
+      - name: Nom de branche
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          # feature ou feature/sous-feature-xx, en minuscules
+          if ! echo "$BRANCH" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)?$'; then
+            echo "::error::Branche « $BRANCH » : utiliser feature ou feature/sous-feature-xx"
+            exit 1
+          fi
+
+      - name: Pas d'attribution à Claude
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pattern='co-authored-by:.*claude|claude\.ai/code|generated with \[?claude|noreply@anthropic\.com'
+          if git log --format='%an %ae%n%B' "$BASE..$HEAD" | grep -iE "$pattern"; then
+            echo "::error::Un commit mentionne Claude"
+            exit 1
+          fi
+          if printf '%s\n%s\n' "$TITLE" "$BODY" | grep -iE "$pattern"; then
+            echo "::error::Le titre ou la description de la PR mentionne Claude"
+            exit 1
+          fi
+
+  python:
+    name: Outils Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Compilation des scripts
+        run: |
+          if [ -d tools ]; then python -m compileall -q tools; else echo "Pas de dossier tools/"; fi
+
+  build:
+    name: Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Pas encore de CMakeLists.txt
+        if: hashFiles('CMakeLists.txt') == ''
+        run: echo "Pas de build CMake pour l'instant, étape ignorée."
+      - name: Configurer
+        if: hashFiles('CMakeLists.txt') != ''
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Compiler
+        if: hashFiles('CMakeLists.txt') != ''
+        run: cmake --build build --config Release --parallel
+      - name: Tests
+        if: hashFiles('CMakeLists.txt') != ''
+        working-directory: build
+        run: ctest -C Release --output-on-failure --no-tests=ignore
