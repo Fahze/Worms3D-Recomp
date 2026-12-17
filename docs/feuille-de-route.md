@@ -51,7 +51,7 @@ La libkernel liée contient 144 numéros de syscall, dont 41 ne sont pas gérés
 
 ### GS / VU
 
-- **VU1** : 8 microprogrammes (`.DVP.overlay`, environ 16 Ko, dans `.vutext`). Ils ne sont pas recompilés : le runtime a un interpréteur VU1 et VIF1, qu'il faudra éprouver sur le rendu du terrain et des vers. Plus tard, recompiler ces 8 microprogrammes en C++ pour la vitesse.
+- **VU1** : un seul programme, `MainVU1Renderer`, découpé en 8 morceaux (`.DVP.overlay`, environ 16 Ko, dans `.vutext`). Il n'est pas recompilé : le runtime a un interpréteur VU1 et VIF1, qu'il faudra éprouver sur le rendu du terrain et des vers. Plus tard, recompiler ce programme en C++ pour la vitesse.
 - **VU0 micro** : un seul `vcallmsr` (`sceDevVu0Exec`), routé vers `executeVU0Microprogram`.
 - **GS** : backend logiciel (`gs_cpu_backend`) et frontend GIF présents. On n'a encore rien dessiné : le jeu bloque avant la première image.
 
@@ -63,7 +63,7 @@ La libkernel liée contient 144 numéros de syscall, dont 41 ne sont pas gérés
 4. **Première image** : jouer `SEGA.PSS` et `T17LOGO.PSS` (décodage MPEG via FFmpeg dans le runtime), puis atteindre le menu principal. On verra alors le GS et le VU1 au travail.
 5. **Données** : vérifier la lecture de `ZIPDAT.ZIP` (moteur Xom) et des streams audio (`.MIC`, `.VAG`).
 6. **Partie jouable** : manette (`PADMAN`), carte mémoire (`MCMAN`/`MCSERV` vers `mc0/`), son.
-7. **Performance** : recompiler les 8 microprogrammes VU1, résoudre les appels virtuels fréquents en appels directs, réactiver LTO pour les builds de release.
+7. **Performance** : recompiler le programme VU1, résoudre les appels virtuels fréquents en appels directs, réactiver LTO pour les builds de release.
 8. **Portage** : build Windows (MSVC) d'abord, puis Linux et macOS via la CI existante.
 
 ## Reproduire
