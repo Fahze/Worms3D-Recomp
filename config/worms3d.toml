@@ -1,0 +1,24 @@
+# Configuration PS2Recomp pour Worms 3D (PS2 PAL, SLES-51843).
+# Les chemins sont relatifs au dossier depuis lequel on lance ps2_recomp :
+# la cible CMake `recompile` le lance depuis la racine du dépôt.
+
+[general]
+# ELF extrait de l'ISO (jamais commité, voir .gitignore).
+input = "iso/SLES_518.43"
+# Code C++ généré : dérivé du jeu, donc ignoré par git lui aussi.
+output = "generated"
+# Un fichier par fonction : ~22 000 fonctions, un seul fichier serait ingérable.
+single_file_output = false
+# Recommandé par PS2Recomp : les SYSCALL passent par runtime->handleSyscall.
+patch_syscalls = false
+patch_cop0 = true
+patch_cache = true
+# L'ELF n'est pas strippé : les appels aux fonctions du SDK (sceCdRead, ...)
+# sont reconnus par leur nom, pas besoin de lier des adresses à la main ici.
+stubs = []
+skip = []
+
+# Remplacements d'instructions par adresse, à remplir au fil du portage.
+# [[patches.instructions]]
+# address = "0x00100000"
+# value = "0x00000000"

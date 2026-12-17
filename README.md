@@ -20,9 +20,37 @@ Place ton ISO dans le dossier du dépôt (ou dans `iso/`) : le `.gitignore` emp�
 - 8 microprogrammes VU (Vector Unit) : la partie la plus difficile à porter.
 - Les données du jeu sont dans `ZIPDAT.ZIP` (moteur Xom de Team17).
 
+## Construire
+
+Le dépôt s'appuie sur [PS2Recomp](https://github.com/ran-j/PS2Recomp), ajouté en sous-module dans `external/PS2Recomp`.
+
+```bash
+git clone --recurse-submodules https://github.com/Fahze/Worms3D-Recomp.git
+# ou, dans un clone existant :
+git submodule update --init --recursive
+```
+
+Prérequis : CMake 3.21+, un compilateur C++20 (MSVC sous Windows, GCC ou Clang ailleurs), un processeur avec SSE4.1.
+Sous Linux, raylib demande les paquets de dev X11/OpenGL/ALSA (`libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev`) et FFmpeg via pkg-config. Sous macOS : `brew install ffmpeg pkg-config`. Sous Windows, FFmpeg est téléchargé automatiquement. On peut aussi couper FFmpeg avec `-DPS2X_ENABLE_FFMPEG=OFF` (les vidéos ne seront pas décodées).
+
+1. Extraire `SLES_518.43` de son ISO dans `iso/SLES_518.43`.
+2. Configurer, puis recompiler l'ELF en C++ (sortie dans `generated/`) :
+   ```bash
+   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+   cmake --build build --target recompile
+   ```
+3. Reconfigurer pour que CMake voie `generated/`, puis construire le jeu :
+   ```bash
+   cmake -S . -B build
+   cmake --build build --target worms3d
+   ```
+4. Lancer : `build/worms3d iso/SLES_518.43` (l'ELF est relu au lancement pour ses données).
+
+La configuration de la recompilation est dans [`config/worms3d.toml`](config/worms3d.toml). `generated/` est dérivé du jeu et n'est jamais commité.
+
 ## État
 
-Projet en tout début. La base d'outillage envisagée est [PS2Recomp](https://github.com/ran-j/PS2Recomp), un recompilateur statique d'ELF PS2 vers C++.
+Projet en tout début : la chaîne de build est en place, le jeu n'a pas encore été recompilé ni lancé.
 
 ## Licence
 
