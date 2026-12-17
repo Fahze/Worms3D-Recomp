@@ -106,6 +106,10 @@ jobs:
       - name: Dépendances (macOS)
         if: runner.os == 'macOS' && hashFiles('CMakeLists.txt') != ''
         run: brew install ffmpeg pkg-config
+      - name: Chemins longs (Windows)
+        # Les sous-modules de toml11, récupérés par FetchContent, dépassent 260 caractères
+        if: runner.os == 'Windows' && hashFiles('CMakeLists.txt') != ''
+        run: git config --global core.longpaths true
       - name: Configurer
         if: hashFiles('CMakeLists.txt') != ''
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
