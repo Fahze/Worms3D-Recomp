@@ -32,3 +32,6 @@ desktop.ini
 .vs/
 .vscode/
 .idea/
+
+# Code C++ généré depuis l'ELF du jeu : dérivé du jeu, jamais commité
+generated/
